@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勇者適性診断</title>
+    <style>
+        body { background-color: #000b1e; color: #e0e0e0; font-family: 'Hiragino Kaku Gothic ProN', sans-serif; text-align: center; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.05); border: 2px solid #4a90e2; border-radius: 15px; padding: 30px; box-shadow: 0 0 20px rgba(74, 144, 226, 0.5); }
+        h1 { color: #ffce00; text-shadow: 0 0 10px #ffce00; font-size: 24px; }
+        .question { font-size: 18px; margin-bottom: 20px; line-height: 1.6; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #1a2a4a; color: white; border: 1px solid #4a90e2; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .btn:hover { background: #4a90e2; transform: scale(1.02); }
+        #result { display: none; }
+        .result-title { font-size: 28px; color: #ff4500; margin: 20px 0; font-weight: bold; }
+        .result-desc { font-size: 16px; line-height: 1.8; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; }
+        .restart-btn { background: #444; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚔️ 勇者適性診断</h1>
+    <hr style="border: 0; border-top: 1px solid #4a90e2; margin-bottom: 20px;">
+
+    <div id="quiz">
+        <div id="question-text" class="question"></div>
+        <div id="answers"></div>
+    </div>
+
+    <div id="result">
+        <p>あなたの冒険者タイプは...</p>
+        <div id="result-type" class="result-title"></div>
+        <div id="result-description" class="result-desc"></div>
+        <button class="btn restart-btn" onclick="location.reload()">もう一度診断する</button>
+        <a href="https://seniiichikuun.github.io/" class="btn" style="background: #ffce00; color: black; font-weight: bold; text-decoration: none;">作品集に戻る</a>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "冒険に出るなら、最初に持っていく武器は？",
+            a: [
+                { text: "頑丈な剣と盾", type: "hero" },
+                { text: "古びた魔導書", type: "mage" },
+                { text: "隠しナイフ", type: "thief" },
+                { text: "手ぶら（現地調達）", type: "villager" }
+            ]
+        },
+        {
+            q: "目の前に巨大なドラゴンが現れた！どうする？",
+            a: [
+                { text: "真っ向から立ち向かう！", type: "hero" },
+                { text: "弱点がないか観察する", type: "mage" },
+                { text: "隙を見てお宝だけ奪って逃げる", type: "thief" },
+                { text: "とりあえず仲良くなれないか試す", type: "villager" }
+            ]
+        },
+        {
+            q: "森で迷っているおばあさんがいた。君なら？",
+            a: [
+                { text: "目的地まで送り届ける", type: "hero" },
+                { text: "正しい道を論理的に教える", type: "mage" },
+                { text: "「自分も迷ってる」と嘘をつく", type: "thief" },
+                { text: "誰かが助けるのを待つ", type: "villager" }
+            ]
+        }
+    ];
+
+    let currentQuestion = 0;
+    let scores = { hero: 0, mage: 0, thief: 0, villager: 0 };
+
+    function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-text").innerText = `第 ${currentQuestion + 1} 問：\n${qData.q}`;
+        const answersDiv = document.getElementById("answers");
+        answersDiv.innerHTML = "";
+        qData.a.forEach(ans => {
+            const button = document.createElement("button");
+            button.innerText = ans.text;
+            button.className = "btn";
+            button.onclick = () => nextQuestion(ans.type);
+            answersDiv.appendChild(button);
+        });
+    }
+
+    function nextQuestion(type) {
+        scores[type]++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz").style.display = "none";
+        const resultDiv = document.getElementById("result");
+        resultDiv.style.display = "block";
+
+        let maxType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const results = {
+            hero: { title: "王道の伝説の勇者", desc: "正義感が強く、みんなから頼られるリーダー！困難にも立ち向かう勇気を持っています。" },
+            mage: { title: "孤高の魔法使い", desc: "頭の回転が速く、一撃で戦況を変える天才肌。冷静な判断力が武器です。" },
+            thief: { title: "お調子者の盗賊", desc: "要領が良く、どんなピンチも笑って切り抜ける世渡り上手。実は一番長生きするタイプ。" },
+            villager: { title: "謎の一般市民A", desc: "平凡に見えて実は一番強い！？世界を裏から操る、底知れないポテンシャルの持ち主です。" }
+        };
+
+        document.getElementById("result-type").innerText = results[maxType].title;
+        document.getElementById("result-description").innerText = results[maxType].description || results[maxType].desc;
+    }
+
+    showQuestion();
+</script>
+
+</body>
+</html>
